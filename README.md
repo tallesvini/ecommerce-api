@@ -1,326 +1,130 @@
-# API Restful de E-commerce
+<h1 align="center">🛒 E-commerce API</h1>
 
-Esta é uma API Restful desenvolvida em .NET Core e MySQL, projetada para fornecer dados relacionados a produtos em um e-commerce.
+<p align="center">
+  API REST para o catálogo de um e-commerce, com autenticação JWT e controle de acesso por perfil.
+</p>
 
-## Configuração
+<p align="center">
+  <img alt=".NET 6" src="https://img.shields.io/badge/.NET-6-512BD4?style=for-the-badge&logo=dotnet&logoColor=white"/>
+  <img alt="C#" src="https://img.shields.io/badge/C%23-10-239120?style=for-the-badge&logo=csharp&logoColor=white"/>
+  <img alt="MySQL" src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white"/>
+  <img alt="JWT" src="https://img.shields.io/badge/auth-JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white"/>
+  <img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-16A34A?style=for-the-badge"/>
+</p>
 
-Certifique-se de ter o [.NET Core SDK](https://dotnet.microsoft.com/download) instalado em sua máquina.
+---
 
-1. Clone este repositório:
+## 📖 Sobre
 
-   ```
-   git clone https://github.com/tallesvini/Api_Products_Ecommerce.git
-   ```
+API que expõe o catálogo de produtos de uma loja virtual: **produtos**, **categorias** e **informações complementares de produto**. O acesso é autenticado com JWT, e as operações de escrita são restritas a administradores.
 
-2. Acesse o diretório do projeto:
+## ✨ Funcionalidades
 
-   ```
-   cd nome-do-repositorio
-   ```
+- 📦 **Produtos:** CRUD completo com SKU validado, tamanho, cor, gênero, preço, status e estoque
+- 🗂️ **Categorias:** CRUD completo, com os produtos relacionados
+- ℹ️ **Detalhes de produto:** data de inclusão, disponibilidade em fábrica e responsável pelo cadastro
+- 🔐 **Autenticação e autorização:** registro e login com ASP.NET Core Identity, token JWT e perfis `Admin` e `User`
+- 📄 **Paginação** nas listagens
+- 🧯 **Tratamento global de exceções** com resposta de erro padronizada
+- 🌐 **Política de CORS** restrita às origens configuradas
 
-3. Abra o arquivo `program.cs` e configure as informações de conexão com o banco de dados MySQL:
+## 📡 Endpoints
 
-   ```json
-      "ConnectionStrings": {
-          "DefaultConnection": "Server=localhost;initial catalog=ProductsApi;Uid=root"
-      },
-   ```
+### Autenticação
 
-4. Execute as migrações para criar as tabelas no banco de dados:
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/api/auth/user/register` | Registra um usuário |
+| `POST` | `/api/auth/user/login` | Autentica e retorna o token JWT |
 
-   ```
-   dotnet ef database update
-   ```
+### Produtos
 
-5. Inicie o servidor:
+| Método | Rota | Descrição | Perfil |
+|---|---|---|---|
+| `GET` | `/api/Product` | Lista os produtos (paginado) | User |
+| `GET` | `/api/Product/{id}` | Consulta um produto | User |
+| `POST` | `/api/Product` | Cadastra um produto | Admin |
+| `PUT` | `/api/Product/{id}` | Atualiza um produto | Admin |
+| `DELETE` | `/api/Product/{id}` | Remove um produto | Admin |
 
-   ```
-   dotnet run
-   ```
+### Categorias
 
-A API estará disponível em `http://localhost:5000`.
+| Método | Rota | Descrição | Perfil |
+|---|---|---|---|
+| `GET` | `/api/Category` | Lista as categorias | User |
+| `GET` | `/api/Category/{id}` | Consulta uma categoria | User |
+| `POST` | `/api/Category` | Cadastra uma categoria | Admin |
+| `PUT` | `/api/Category/{id}` | Atualiza uma categoria | Admin |
+| `DELETE` | `/api/Category/{id}` | Remove uma categoria | Admin |
 
-## Requisitos de Sistema
+### Detalhes de produto
 
-- .NET Core SDK 3.1 ou superior.
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/api/AboutProduct` | Lista os detalhes de todos os produtos |
+| `GET` | `/api/AboutProduct/{id}` | Consulta um registro de detalhe |
+| `GET` | `/api/AboutProduct/product/{id}` | Consulta os detalhes de um produto |
 
-## Como Acessar os Endpoints
+Os exemplos de requisição e resposta ficam disponíveis no Swagger ao executar a API. Para autenticar no Swagger, use **Authorize** e informe `Bearer <token>`.
 
-1. Realize seu registro no endpoint:
-   
-#### POST /api/auth/user/register
+## 🏗️ Estrutura
 
-``` json
-{
-  "userName": "string",
-  "email": "string",
-  "password": "string",
-  "confirmPassword": "string"
-}
+```text
+MinhaApi/
+├── Controllers/   Endpoints da API
+├── Models/        Entidades do catálogo
+├── DTOs/          Contratos de entrada e saída e mapeamentos
+├── Repository/    Repositórios e Unit of Work
+├── Data/          DbContext e mapeamentos do EF Core
+├── Pagination/    Parâmetros e lista paginada
+├── Validations/   Validações customizadas (SKU)
+└── Extensions/    Middleware de tratamento de exceções
 ```
 
-2. Realize o login no endpoint: 
-#### POST /api/auth/user/login
-``` json
-{
-  "userName": "string",
-  "email": "string",
-  "password": "string",
-  "confirmPassword": "string"
-}
-```
-3. O token irá ser gerado.
-4. Com o Swagger ativado, vá na parte superior "Authorize" e adicione:
-Bearer [Seu Token JWT]
-5. Endpoint serão liberados.
+## 🛠️ Tecnologias
 
-## Endpoints
+| Camada | Tecnologias |
+|---|---|
+| Linguagem e runtime | C# · .NET 6 |
+| API | ASP.NET Core · Swagger |
+| Segurança | ASP.NET Core Identity · JWT Bearer |
+| Persistência | Entity Framework Core · MySQL (Pomelo) |
+| Padrões | Repository · Unit of Work · DTO |
 
-## AboutProduct
+## 🚀 Como executar
 
-### GET /api/AboutProduct/
+**Pré-requisitos:** .NET 6 SDK e MySQL.
 
-Retorna todos os produtos disponíveis no e-commerce.
+```bash
+# 1. Clone o repositório
+git clone https://github.com/tallesvini/ecommerce-api.git
+cd ecommerce-api/MinhaApi
 
-Exemplo de resposta:
+# 2. Configure a conexão e a chave JWT
+dotnet user-secrets init
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=ecommerce;Uid=<usuario>;Pwd=<senha>"
+dotnet user-secrets set "Jwt:Key" "<chave-com-pelo-menos-32-caracteres>"
 
-```json
-{
-    "id": 1,
-    "isAvailableOnFactory": true,
-    "product": {
-       "id": 0,
-       "name": "string",
-       "sku": "string",
-       "description": "string",
-       "size": "string",
-       "color": "string",
-       "gender": 0,
-       "price": 0,
-       "categoryId": 1
-    }
-}
+# 3. Aplique as migrations
+dotnet ef database update
+
+# 4. Execute a API
+dotnet run
 ```
 
-### GET /api/AboutProduct/{id}
+> 🔒 Não versione credenciais nem a chave JWT. Use `dotnet user-secrets` ou variáveis de ambiente.
 
-Retorna um produto específico com base no ID fornecido.
+## 🗺️ Próximos passos
 
-Exemplo de resposta:
+- [ ] Testes unitários e de integração
+- [ ] Separar o projeto em camadas (domínio, aplicação e infraestrutura)
+- [ ] Atualizar para a versão LTS mais recente do .NET
+- [ ] Docker Compose com a API e o banco
 
-```json
-{
-    "id": 1,
-    "isAvailableOnFactory": true,
-    "product": {
-       "id": 0,
-       "name": "string",
-       "sku": "string",
-       "description": "string",
-       "size": "string",
-       "color": "string",
-       "gender": 0,
-       "price": 0,
-       "categoryId": 1
-    }
-}
-```
+## 📄 Licença
 
-### GET /api/AboutProduct/product/{id}
+Distribuído sob a licença [MIT](LICENSE).
 
-Retorna o log específico de um produto.
+## 👤 Autor
 
-Exemplo de resposta:
-
-```json
-{
-    "id": 1,
-    "isAvailableOnFactory": true,
-    "product": {
-       "id": 0,
-       "name": "string",
-       "sku": "string",
-       "description": "string",
-       "size": "string",
-       "color": "string",
-       "gender": 0,
-       "price": 0,
-       "categoryId": 1
-    }
-}
-```
-
-## Product
-
-### GET /api/Product
-
-Retorna todos os produtos.
-
-Exemplo de requisição:
-
-```json
-{
-    "id": 1,
-    "name": "string",
-    "sku": "string",
-    "description": "string",
-    "size": "string",
-    "color": "string",
-    "gender": 0,
-    "price": 0,
-    "categoryId": 1
-}
-```
-
-### GET /api/Product/{id}
-
-Retorna determinado produto através do ID fornecido.
-
-Exemplo de requisição:
-
-```json
-{
-    "id": 1,
-    "name": "string",
-    "sku": "string",
-    "description": "string",
-    "size": "string",
-    "color": "string",
-    "gender": 0,
-    "price": 0,
-    "categoryId": 1
-}
-```
-
-### POST /api/Product/
-
-Realiza a inclusão de um novo produto.
-
-Exemplo de requisição:
-
-```json
-{
-    "id": 1,
-    "name": "string",
-    "sku": "string",
-    "description": "string",
-    "size": "string",
-    "color": "string",
-    "gender": 0,
-    "price": 0,
-    "categoryId": 1
-}
-```
-
-### PUT /api/Product/{id}
-
-Realiza a edição de um produto atravéz do ID fornecido.
-
-Exemplo de requisição:
-
-```json
-{
-    "id": 1,
-    "name": "string",
-    "sku": "string",
-    "description": "string",
-    "size": "string",
-    "color": "string",
-    "gender": 0,
-    "price": 0,
-    "categoryId": 0
-}
-```
-
-### DELETE /api/Product/{id}
-
-Remove um produto específico com base no ID fornecido.
-
-## Category
-
-### GET /api/Category
-
-Retorna todas as categorias.
-
-Exemplo de requisição:
-
-```json
-{
-    "id": 1,
-    "name": "string",
-    "description": "string",
-    "imageUrl": "string"
-}
-```
-
-### GET /api/Category/{id}
-
-Retorna determinada categoria através do ID fornecido.
-
-Exemplo de requisição:
-
-```json
-{
-    "id": 1,
-    "name": "string",
-    "description": "string",
-    "imageUrl": "string"
-}
-```
-
-### POST /api/Category
-
-Realiza a inclusão de uma nova categoria.
-
-Exemplo de requisição:
-
-```json
-{
-    "id": 1,
-    "name": "string",
-    "description": "string",
-    "imageUrl": "string"
-}
-```
-
-### PUT /api/Category/{id}
-
-Realiza a edição de uma categoria atravéz do ID fornecido.
-
-Exemplo de requisição:
-
-```json
-{
-    "id": 1,
-    "name": "string",
-    "description": "string",
-    "imageUrl": "string"
-}
-```
-
-### DELETE /api/Category/{id}
-
-Remove uma categoria específica com base no ID fornecido.
-
-## Política de CORS:
-
-#### Dado a configuração, somente URLs/URIs que são de mesma origem terão acesso aos endpoints de persistência.
-
-## Roles privilégios:
-
-#### Terão acesso aos endpoints de persistência os usuários com privilégios de administradores.
-#### Demais endpoints são liberados para usuários.
-
-## Como Contribuir
-
-Se você deseja contribuir para este projeto, siga as etapas abaixo:
-
-1. Faça um fork deste repositório e clone-o em sua máquina local.
-2. Crie um novo branch para suas alterações: `git checkout -b minha-branch`.
-3. Realize as alterações desejadas e commit-as: `git commit -m 'Minhas alterações'`.
-4. Envie suas alterações para o branch principal do repositório forkado: `git push origin minha-branch`.
-5. Abra um pull request no repositório original, descrevendo as alterações propostas.
-
-## Licença
-
-Este projeto está licenciado sob a **MIT License**.
+**Talles Vinicius** · [GitHub](https://github.com/tallesvini) · [LinkedIn](https://www.linkedin.com/in/tallesvinicius/)
